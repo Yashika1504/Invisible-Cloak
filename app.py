@@ -143,9 +143,16 @@ def main():
         frame = cv2.flip(frame, 1)
         background_flipped = cv2.flip(background, 1)
 
-        _read_trackbars(lower, upper)
-        mask = build_cloak_mask(frame, lower, upper)
-        output = composite_frame(background_flipped, frame, mask)
+        try:
+            _read_trackbars(lower, upper)
+            mask = build_cloak_mask(frame, lower, upper)
+            output = composite_frame(background_flipped, frame, mask)
+        except cv2.error:
+            # Window was closed via the X button — the trackbar/HSV Tuner
+            # window no longer exists, so OpenCV raises a Null pointer
+            # error on getTrackbarPos. Treat this as a clean exit.
+            print("Window closed, exiting.")
+            break
 
         cv2.imshow(WINDOW_NAME, output)
         if SAVE_OUTPUT:
